@@ -1,0 +1,249 @@
+/* Pretendard Bold for everything, Korean and Latin alike. The first face holds only the glyphs this site prints. */
+@font-face{font-family:"FN Pretendard";src:url(../fonts/PretendardBold-site.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"FN Pretendard";src:url(../fonts/PretendardExtraBold-site.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"FN Pretendard Full";src:url(../fonts/PretendardBold-full.woff2) format("woff2");font-weight:700 800;font-display:swap}
+:root{
+  --paper:#f3f1ee;--card:#fbfaf8;--sunk:#e9e6e1;--ink:#211e1c;--ink2:#575049;--ink3:#655d56;--line:rgba(33,30,28,.12);--line2:rgba(33,30,28,.24);
+  --accent:#a3442b;--on-accent:#fff;--ok:#2f6b4c;--no:#a3442b;--mid:#7b5b1a;
+  --ease:cubic-bezier(.22,1,.36,1);--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);
+  --gap:max(12px,calc(var(--sab) - 12px));--foot:calc(60px + var(--gap)); /* what the floating menu takes at the bottom */
+  /* glass: thin paper tint, light caught on the upper left edge, a weaker return on the lower right */
+  --glass:rgba(250,248,245,.68);--glass2:rgba(250,248,245,.82);
+  --rim:inset 0 0 0 .5px rgba(255,255,255,.55),inset 1px 1.5px 1px rgba(255,255,255,.95),inset -1px -1px 1px rgba(255,255,255,.45);
+  --lift:0 1px 2px rgba(33,30,28,.10),0 9px 26px rgba(33,30,28,.15);
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:light;background:var(--paper)}
+body{font-family:"FN Pretendard","FN Pretendard Full",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:700;font-size:16px;line-height:1.6;color:var(--ink);background:var(--paper);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;font-synthesis:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:800;line-height:1.24;letter-spacing:-.015em;text-wrap:balance}
+p,li,dd{text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+ul,ol{list-style:none;padding:0}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.skip{position:fixed;left:16px;top:-60px;z-index:60;background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;text-decoration:none}
+.skip:focus{top:16px}
+
+/* ---- navigation ---- */
+.top{display:none}
+.glass,.dock,.top,.search,.sheet{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:var(--rim),var(--lift)}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.glass,.dock,.top,.search,.sheet{background:var(--card)}}
+@media (prefers-reduced-transparency:reduce){.glass,.dock,.top,.search,.sheet{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.dock{position:fixed;z-index:30;left:12px;right:12px;bottom:var(--gap);height:60px;padding:4px;border-radius:30px;display:grid;grid-template-columns:repeat(5,1fr);contain:layout style}
+/* the bead under the current item slides between them */
+.dock::before,.seg::before{content:"";position:absolute;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),inset 1px 1px 1px #fff,0 1px 3px rgba(33,30,28,.14);transition:transform .38s var(--ease),opacity .15s var(--ease)}
+.dock::before{left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/5);border-radius:26px;transform:translateX(calc(var(--at,0)*100%))}
+/* light follows the finger or the pointer along the glass */
+.shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.shine::before{content:"";position:absolute;left:-80px;top:-40px;width:160px;height:140px;background:radial-gradient(closest-side,rgba(255,255,255,.75),transparent);opacity:0;transform:translate3d(var(--px,0px),0,0);transition:opacity .25s var(--ease)}
+.lit .shine::before{opacity:1}
+.dock a,.dock button{position:relative;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;line-height:1;color:#38322d;text-decoration:none;transition:color .15s var(--ease),transform .15s var(--ease)}
+.dock [aria-current=page]{color:var(--ink)}
+.dock a:active,.dock button:active{transform:scale(.96)}
+
+/* ---- films ---- */
+.film{position:relative;height:calc(var(--n)*92svh + 8svh)}
+.film-stage{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate}
+.gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block} /* runs under the menu, which is glass */
+.grab{position:absolute;inset:0;touch-action:pan-y;cursor:grab}
+.held .grab{cursor:grabbing}
+.calls{position:absolute;inset:0;pointer-events:none}
+.call{position:absolute;left:0;top:0;padding:4px 12px;margin:-14px 0 0 12px;border-radius:13px;font-size:13px;line-height:18px;white-space:nowrap;opacity:0;will-change:transform,opacity}
+.no-gl .call{display:none}
+.call::before{content:"";position:absolute;right:100%;top:50%;width:12px;height:1px;background:var(--ink)}
+.call.atom{margin:16px 0 0;translate:-50% 0}
+.call.atom::before{right:auto;left:50%;top:auto;bottom:100%;width:1px;height:16px}
+.film-head{contain:layout style;position:absolute;z-index:0;left:20px;right:20px;top:calc(16px + var(--sat));pointer-events:none}
+.film-head::before{content:"";position:absolute;z-index:-1;left:-20px;right:-20px;top:calc(-16px - var(--sat));bottom:-48px;background:linear-gradient(var(--g) 70%,transparent);opacity:.9}
+.film-head .when{font-size:17px;line-height:24px;min-height:24px}
+.film-head .fh{font-size:clamp(28px,8.4vw,36px);line-height:1.2;letter-spacing:-.025em;min-height:1.2em;white-space:nowrap}
+/* year ruler: a tape that slides under a fixed needle */
+.ruler{position:relative;height:36px;margin:8px -20px 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 4px,#000 40px,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent 4px,#000 40px,#000 70%,transparent)}
+.ruler::after{content:"";position:absolute;z-index:2;left:115px;top:0;width:2px;height:20px;background:var(--accent)}
+.tape{position:absolute;left:116px;top:0;height:36px;will-change:transform}
+.tape i{position:absolute;top:0;width:1px;height:6px;background:var(--ink);opacity:.35}
+.tape i.d{height:12px;opacity:.8}
+.tape b{position:absolute;left:0;top:16px;transform:translateX(-50%);font-size:13px;line-height:16px;font-style:normal}
+.tape u{position:absolute;top:8px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px var(--ink);text-decoration:none}
+.tape u.past{background:var(--ink)}
+.tape u.now{background:var(--accent);box-shadow:none}
+.sf{margin-top:8px;display:grid;gap:4px}
+.sf div{display:flex;gap:8px;align-items:baseline;font-size:16px;line-height:24px;white-space:nowrap}
+.sf dt{font-size:13px;color:var(--ink2);flex:none}
+.sf dd{margin:0}
+.card{position:absolute;left:12px;right:12px;bottom:calc(var(--foot) + 8px);border-radius:24px;padding:8px 16px 16px;contain:layout style} /* the glass itself is drawn by gl.js */
+.no-gl .card{background:var(--card)}
+.card .cap p,.card .gauge b,.card .gauge em,.card .strip span,.card .strip em{color:#48413b} /* a step darker than on paper: the picture shows through */
+.card .rail i,.card .gauge i{background:rgba(33,30,28,.16)}
+.card .rail .on i,.card .gauge .on i{background:var(--ink)}
+.card .gauge .end i{background:var(--accent)}.card .gauge .end b{color:var(--ink)}
+.card .chip:not(.go):not([aria-pressed=true]){background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.6),inset 1px 1px 1px rgba(255,255,255,.9),0 1px 2px rgba(33,30,28,.12)}
+.rail{display:flex;margin:0 -4px}
+.rail button{flex:1;height:32px;padding:0 2px;display:flex;align-items:center}
+.rail i{display:block;width:100%;height:4px;border-radius:2px;background:var(--sunk);transition:background-color .3s var(--ease)}
+.rail .on i{background:var(--ink)}
+.caps{display:grid}
+.cap{grid-area:1/1;align-self:end;opacity:0;transform:translateY(8px);transition:opacity .18s var(--ease),transform .3s var(--ease);pointer-events:none;display:flex;flex-direction:column}
+.cap.on{opacity:1;transform:none;pointer-events:auto;transition-delay:.06s}
+.cap h2{font-size:21px}
+.cap p{margin-top:4px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;background:var(--sunk);font-size:14px;line-height:1.2;text-decoration:none;position:relative;transition:background-color .15s var(--ease),color .15s var(--ease),transform .15s var(--ease)}
+.chip::after{content:"";position:absolute;inset:-4px}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip.go{background:var(--ink);color:#fff}
+.chip.ref{background:none;box-shadow:inset 0 0 0 1px var(--line2)}
+.acts .ref{margin-left:auto}
+.hint{position:absolute;left:0;right:0;bottom:calc(var(--foot) + var(--hint,220px) + 24px);text-align:center;font-size:14px;color:var(--ink2);transition:opacity .3s var(--ease)}
+.hint.off{opacity:0}
+/* the landing: the title stands where the corridor converges, then hands over to the ordinary head */
+.vista{position:absolute;z-index:1;left:16px;right:16px;top:0;height:calc(var(--cy,.4)*200%);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;pointer-events:none;contain:layout style}
+.vista::before{content:"";position:absolute;z-index:-1;left:-16px;right:-16px;top:10%;bottom:10%;background:radial-gradient(58% 52% at 50% 50%,var(--g) 38%,transparent)}
+.vista .wm{font-size:14px;line-height:20px;color:var(--ink2)}
+.vista h1{margin-top:10px;font-size:clamp(32px,9.6vw,56px);line-height:1.08;letter-spacing:-.035em}
+.vista .sub{margin-top:14px;font-size:15px;line-height:22px;color:var(--ink2)}
+.vista .wm,.vista .sub{opacity:0;transform:translate3d(0,12px,0);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.vista .wm{transition-delay:.06s}
+.vista .sub{transition-delay:.46s}
+.vista.in .wm,.vista.in .sub{opacity:1;transform:none}
+.vista .hint{position:static;margin-top:28px;opacity:0;transform:translate3d(0,12px,0);transition:opacity .5s var(--ease) .62s,transform .5s var(--ease) .62s}
+.vista.in .hint{opacity:1;transform:none}
+.vista .hint.off{opacity:0}
+.no-gl .vista::before{display:none}
+.no-gl .film-stage.has-hero::before{top:12px;text-align:center} /* above the hero, not across it */
+/* light strip, 290 to 400 nm. The band is grey: ultraviolet has no colour */
+.strip{position:relative;height:44px;margin:4px 8px 12px;border-bottom:1px solid var(--line2)}
+.strip::before{content:"";position:absolute;left:27.3%;top:0;bottom:0;width:1px;background:var(--line2)}
+.strip span{position:absolute;top:0;font-size:13px;line-height:16px;color:var(--ink2)}
+.strip .b{left:0}.strip .a{left:calc(27.3% + 8px)}
+.strip em{position:absolute;top:46px;font-style:normal;font-size:13px;line-height:16px;color:var(--ink3);transform:translateX(-50%);white-space:nowrap}
+.strip em:nth-of-type(1){transform:none}.strip em:nth-of-type(3){transform:translateX(-100%)}
+.strip i{position:absolute;bottom:0;width:14%;height:24px;margin-left:-7%;background:var(--ink);opacity:0;transform:scaleY(.05);transform-origin:50% 100%;clip-path:path("M0 24C14 24 14 0 21 0S28 24 42 24Z");transition:opacity .3s var(--ease),transform .5s var(--ease),background-color .3s var(--ease)}
+.strip i.past{opacity:.28;transform:none}
+.strip i.now{opacity:1;transform:none;background:var(--accent)}
+.strip+.caps{margin-top:28px}
+/* depth gauge */
+.gauge{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:12px}
+.gauge i{display:block;height:4px;border-radius:2px;background:var(--sunk)}
+.gauge .on i{background:var(--ink)}
+.gauge .end i{background:var(--accent)}
+.gauge b{display:block;margin-top:4px;font-size:13px;line-height:16px;color:var(--ink3)}
+.gauge .end b{color:var(--ink)}
+.gauge em{grid-column:1/-1;font-style:normal;font-size:13px;line-height:16px;color:var(--ink3)}
+.gauge.s{width:56px;gap:2px;margin:0;grid-template-columns:repeat(4,1fr)}
+.no-gl .film-stage::before{content:"이 기기에서는 3D를 그리지 못해 글로 보여 드립니다";position:absolute;left:20px;right:20px;top:40%;font-size:15px;color:var(--ink2)}
+.after{padding:48px 20px calc(var(--foot) + 48px);max-width:1120px;margin:0 auto}
+.after h2{font-size:24px;margin-bottom:16px}
+
+@media (max-height:700px) and (max-width:899px){
+  .vista h1{font-size:clamp(26px,7.6vw,36px)}.vista .sub{font-size:14px;line-height:20px;margin-top:10px}.vista .wm{font-size:13px}
+  .cap h2{font-size:18px}.cap p{font-size:14px}.film-head .when{font-size:15px;line-height:20px;min-height:20px}.film-head .fh{font-size:26px}.sf div{font-size:14px;line-height:20px}
+  .cap .gauge em{display:none}.rail button{height:24px}
+}
+@media (min-width:900px){
+  .top{position:fixed;z-index:30;left:24px;right:24px;top:12px;height:56px;padding:0 8px 0 24px;border-radius:28px;display:flex;align-items:center;gap:4px;contain:layout style}
+  .top .brand{font-weight:800;font-size:18px;text-decoration:none;margin-right:auto}
+  .top a:not(.brand),.top button{position:relative;height:40px;padding:0 14px;border-radius:20px;display:inline-flex;align-items:center;font-size:15px;color:#38322d;text-decoration:none;transition:color .15s var(--ease),background-color .15s var(--ease)}
+  .top [aria-current=page]{color:var(--ink);background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),inset 1px 1px 1px #fff,0 1px 3px rgba(33,30,28,.14)}
+  .dock{display:none}
+  :root{--foot:0px}
+  .film-head{left:48px;right:auto;top:96px;width:min(440px,36vw)}
+  .film-head .fh{font-size:clamp(36px,3.8vw,56px)}
+  .film-head .when{font-size:20px;line-height:28px;min-height:28px}
+  .film-head::before{left:-48px;right:-120px;top:-96px;bottom:-120px;background:radial-gradient(100% 100% at 0 0,var(--g) 48%,transparent)}
+  .ruler{margin:12px 0 0 -48px}.ruler::after{left:143px}.tape{left:144px}
+  .sf{margin-top:12px}.sf div{font-size:18px;line-height:28px;gap:12px}.sf dt{font-size:14px}
+  .card{left:48px;right:auto;bottom:48px;width:min(400px,36vw);padding:12px 24px 24px}
+  .cap h2{font-size:24px}.cap p{font-size:16px;margin-top:8px}
+  .hint{left:auto;right:48px;bottom:48px}
+  .vista{left:48px;right:auto;top:96px;height:auto;width:min(560px,46vw);align-items:flex-start;text-align:left}
+  .vista::before{left:-56px;right:-96px;top:-72px;bottom:-72px;background:radial-gradient(78% 76% at 26% 50%,var(--g) 44%,transparent)}
+  .vista h1{font-size:clamp(44px,4.8vw,72px);margin-top:12px}
+  .vista .sub{font-size:17px;line-height:26px;margin-top:16px}
+  .vista .hint{left:auto;right:auto;bottom:auto;margin-top:32px}
+}
+@media (hover:hover){
+  .chip:hover,.card .chip:not(.go):not([aria-pressed=true]):hover{background:#ddd9d3}.card .chip:not(.go):not([aria-pressed=true]):hover{background:rgba(255,255,255,.8)}.chip.go:hover,.chip[aria-pressed=true]:hover{background:#3a3532}.chip.ref:hover{background:var(--sunk)}
+  .top a:not(.brand):hover,.top button:hover{color:var(--ink)}
+  .rail button:hover i{background:var(--ink3)}
+}
+
+/* a page opens with its title, then the blocks come in one after another */
+.lede-head{min-height:46svh;display:flex;flex-direction:column;justify-content:center}
+.lede-head>h1{transform-origin:left center}
+.page>.lede-head{padding-bottom:0}
+.rv{opacity:0;transform:translate3d(0,16px,0);transition:opacity .45s var(--ease),transform .45s var(--ease);transition-delay:calc(var(--i,0)*70ms)}
+.lede.lede-on>.rv{opacity:1;transform:none}
+.lede-cue{height:28px;margin-top:24px;transition:opacity .35s var(--ease)}
+.lede-cue i{display:block;width:12px;height:12px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg);margin-left:3px;animation:cue 1.9s var(--ease) infinite}
+@keyframes cue{0%,70%,100%{transform:rotate(45deg) translate3d(0,0,0)}35%{transform:rotate(45deg) translate3d(3px,3px,0)}}
+@media (prefers-reduced-motion:reduce){
+  .rv{transition:none;opacity:1;transform:none}
+  .lede-cue{display:none}
+  .vista .wm,.vista .sub{transition:none;opacity:1;transform:none}
+}
+
+/* ---- dark: the same paper after dark, not a cold grey ---- */
+html[data-theme=dark]{color-scheme:dark}
+[data-theme=dark]{
+  --paper:#17161a;--card:#1e1d21;--sunk:#27262b;--ink:#eceae6;--ink2:#b4ada5;--ink3:#a49d95;
+  --line:rgba(236,234,230,.14);--line2:rgba(236,234,230,.26);
+  --accent:#e08163;--on-accent:#1b1a1e;--ok:#6cc39a;--no:#e08163;--mid:#d8b45c;
+  --glass:rgba(32,31,36,.80);--glass2:rgba(36,35,40,.90);
+  --rim:inset 0 0 0 .5px rgba(255,255,255,.12),inset 1px 1.5px 1px rgba(255,255,255,.16),inset -1px -1px 1px rgba(255,255,255,.06);
+  --lift:0 1px 2px rgba(0,0,0,.5),0 9px 26px rgba(0,0,0,.55);
+}
+[data-theme=dark] img,[data-theme=dark] .story img{filter:brightness(.88) saturate(.92)}
+
+/* ---- the switch between them: a circle opening from the button (400ms) ---- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html[data-vt=on]::view-transition-group(root){animation-duration:400ms}
+.theme-b{position:relative}
+.theme-b svg{transition:transform .4s var(--ease),opacity .2s var(--ease)}
+.theme-b .sun{opacity:1}.theme-b .moon{opacity:0;position:absolute;inset:0;margin:auto}
+[data-theme=dark] .theme-b .sun{opacity:0;transform:rotate(-70deg) scale(.6)}
+[data-theme=dark] .theme-b .moon{opacity:1}
+
+/* ---- a line that arrives word by word ---- */
+.fx-w{display:inline-block;opacity:0;filter:blur(10px);transform:translate3d(0,20px,0);
+  transition:opacity .4s var(--ease) var(--d,0s),filter .3s var(--ease) var(--d,0s),transform .3s var(--ease) var(--d,0s)}
+.fx-on .fx-w{opacity:1;filter:blur(0);transform:none}
+
+/* ---- one sentence blurring into the next ---- */
+.fx-filters{position:fixed;width:0;height:0}
+.fx-morph{position:relative;display:block;filter:url(#fx-threshold) blur(.6px)}
+.fx-morph .fx-m1,.fx-morph .fx-m2{position:absolute;inset:0 0 auto 0;display:inline-block;width:100%}
+.fx-morph::after{content:"";display:block;visibility:hidden}
+
+/* ---- the marker pen ---- */
+.hl{position:relative;z-index:0}
+.fx-hl-ink{position:absolute;left:-4px;right:-4px;top:-4px;bottom:-4px;z-index:-1;pointer-events:none}
+.fx-hl-ink svg{width:100%;height:100%;overflow:visible}
+.fx-hl-p{fill:none;stroke:var(--pen,#f3d45a);stroke-linecap:round;opacity:.5;mix-blend-mode:multiply;
+  stroke-dasharray:var(--n);stroke-dashoffset:var(--n);transition:stroke-dashoffset .3s linear calc(var(--k)*.3s)}
+.fx-hl-on .fx-hl-p{stroke-dashoffset:0}
+.fx-hl-flat{background:linear-gradient(var(--pen,#f3d45a),var(--pen,#f3d45a));background-size:100% .62em;background-position:0 72%;background-repeat:no-repeat;box-decoration-break:clone}
+[data-theme=dark] .fx-hl-p{mix-blend-mode:screen;opacity:.3}
+[data-theme=dark] .fx-hl-flat{background-image:linear-gradient(rgba(243,212,90,.3),rgba(243,212,90,.3))}
+@media (prefers-reduced-motion:reduce){.fx-hl-p{transition:none;stroke-dashoffset:0}}
+[data-theme=dark] .sheet{--ink3:#a9a199}
+[data-theme=dark] .stage canvas,[data-theme=dark] .film-stage canvas{filter:brightness(.64) saturate(.9)}
+[data-theme=dark] .card .cap p,[data-theme=dark] .card .gauge b,[data-theme=dark] .card .gauge em,[data-theme=dark] .card .strip span,[data-theme=dark] .card .strip em{color:#cdc7c0} /* a step up from ink2: the lit glass sits brighter than paper at night */
+[data-theme=dark] .card .rail i,[data-theme=dark] .card .gauge i{background:rgba(236,234,230,.22)}
+[data-theme=dark] .card .rail .on i,[data-theme=dark] .card .gauge .on i{background:var(--ink)}
+/* dark: controls that were painted for light paper. the filled ones keep a light face, so their text turns dark */
+[data-theme=dark] .chip.go,[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .skip{color:var(--paper)}
+[data-theme=dark] .card .chip:not(.go):not([aria-pressed=true]){background:rgba(236,234,230,.12);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),inset 1px 1px 1px rgba(255,255,255,.10),0 1px 2px rgba(0,0,0,.4)}
+[data-theme=dark] .dock::before,[data-theme=dark] .top [aria-current=page]{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),inset 1px 1px 1px rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.5)}
+[data-theme=dark] .dock a,[data-theme=dark] .dock button,[data-theme=dark] .top a:not(.brand),[data-theme=dark] .top button{color:var(--ink2)}
+[data-theme=dark] .dock [aria-current=page]{color:var(--ink)}
+@media (hover:hover){
+  [data-theme=dark] .chip:hover,[data-theme=dark] .card .chip:not(.go):not([aria-pressed=true]):hover{background:rgba(236,234,230,.2)}
+  [data-theme=dark] .chip.go:hover,[data-theme=dark] .chip[aria-pressed=true]:hover,[data-theme=dark] .btn:hover{background:#d7d3cd}
+}
+
