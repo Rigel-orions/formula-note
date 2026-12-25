@@ -139,7 +139,11 @@
   }
   FN.theme={
     now:function(){return document.documentElement.dataset.theme||'light';},
-    start:function(){put(want());},
+    start:function(){put(want());
+      var q=matchMedia('(prefers-color-scheme: dark)'),h=function(){
+        try{if(localStorage.getItem(KEY))return;}catch(e){}
+        put(q.matches?'dark':'light');};
+      if(q.addEventListener)q.addEventListener('change',h);else if(q.addListener)q.addListener(h);},
     set:function(v,btn){
       try{localStorage.setItem(KEY,v);}catch(e){}
       var w=innerWidth,h=innerHeight;
