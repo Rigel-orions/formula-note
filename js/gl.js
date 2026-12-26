@@ -321,7 +321,7 @@
     var tan=Math.tan(14*Math.PI/180),cur={x:0,y:0,V:9,d:18},vx=new V3(),vy=new V3(),ctr=new V3();
     /* camera: look at (x,y,0) so that V world units fill the height */
     gl.view=function(x,y,V,yaw,pitch,z){
-      var d=V/(2*tan),cp=Math.cos(pitch);cur.x=x;cur.y=y;cur.V=V;cur.d=d;
+      var d=V/(2*tan),cp=Math.cos(pitch);cur.x=x;cur.y=y;cur.V=V;cur.d=d;gl.dist=d;
       gl.cam.position.set(x+Math.sin(yaw)*cp*d,y+Math.sin(pitch)*d,(z||0)+Math.cos(yaw)*cp*d);
       gl.cam.near=Math.max(.05,d*.25);gl.cam.far=FAR;gl.cam.updateProjectionMatrix();
       gl.cam.lookAt(x,y,z||0);gl.cam.updateMatrixWorld();

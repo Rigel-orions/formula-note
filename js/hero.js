@@ -112,10 +112,11 @@
   }
   var ZER=[0,0,0];
   /* draw link at morph t, centred at (0,cy,0), overall scale k, yaw/pitch, highlight set */
-  Link.prototype.draw=function(gl,t,cy,k,yaw,pitch,time,hl){
+  Link.prototype.draw=function(gl,t,cy,k,yaw,pitch,time,hl,off){
     var A=gl.atoms,B=gl.beads,R=gl.rods,i,ca=cos(yaw),sa=sin(yaw),cb=cos(pitch),sb=sin(pitch),X=this.X,Xb=this.Xb,o,u,x,y,z,x2,z2,y2,z3,c=[0,0,0];
+    var ox=off?off[0]:0,oy=off?off[1]:0,oz=off?off[2]:0;
     if(k<.02)return;
-    function put(X,i,x,y,z){x2=x*ca+z*sa;z2=-x*sa+z*ca;y2=y*cb-z2*sb;z3=y*sb+z2*cb;X[i*3]=x2*k;X[i*3+1]=y2*k+cy;X[i*3+2]=z3*k;}
+    function put(X,i,x,y,z){x2=x*ca+z*sa;z2=-x*sa+z*ca;y2=y*cb-z2*sb;z3=y*sb+z2*cb;X[i*3]=x2*k+ox;X[i*3+1]=y2*k+cy+oy;X[i*3+2]=z3*k+oz;}
     var hot=hl&&hl.k>.01;
     for(i=0;i<this.at.length;i++){
       o=this.at[i];u=sm(o.d*.28,o.d*.28+.72,t);var arc=sin(u*PI)*.35*(o.d-.5),g=.8;

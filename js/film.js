@@ -124,6 +124,15 @@
       var c=s.cam||[0,air,0,0,0];p.cx=0;
       return {p:p,sk:!!b.s,cam:c,g:FN.col(FN.gcol(b.ground||g0)),hs:b.s?0:1,hy:b.s?.55:air};
     });
+    /* Once the reader is inside the skin, a molecule beat no longer flies the camera back up into the
+       air and down again. The reader keeps their place and their layer: the molecule is the thing that
+       moves, drawn out of the tissue towards them, and put back when the next beat asks for the skin. */
+    var sk=null;
+    this.P.forEach(function(e){
+      if(e.sk){sk=e;return;}
+      if(!sk)return;
+      e.pull=1;e.cam=sk.cam;e.p=Object.assign({},sk.p);e.hy=sk.cam[1];
+    });
     for(i=0;i<B.length;i++){B[i]._h=B[i].h||last;if(B[i].h)last=B[i].h;}
     for(i=B.length-1;i>=0;i--){if(!B[i]._h)B[i]._h=B[i].nh||last||'';else last=B[i]._h;}
     this.links=[];this.built='';
@@ -217,7 +226,7 @@
   Scene.prototype.target=function(){return Math.min(1,(performance.now()-this.t0)/1100);};
   Scene.prototype.set=function(s){var B=this.data.beats;B[0]={s:B[1].s,name:'',head:'',body:''};B[1]={s:s,name:'',head:'',body:''};this.t0=performance.now();this.cur=0;this.k=-1;if(S.skin)this.prep();this.wake();};
   FN.makeScene=function(box,ground){boot();return new Scene(box,ground);};
-  var v3=window.THREE?new THREE.Vector3():null,out={};
+  var v3=window.THREE?new THREE.Vector3():null,out={},PULL=.46;
   Film.prototype.frame=function(time){
     var gl=S.gl;if(!gl||S.lost||!gl.w)return;
     var P=this.cur,k=Math.min(Math.floor(P),this.N-1),j=Math.min(k+1,this.N-1),f=P-k;
@@ -238,9 +247,10 @@
     if(!a.film)p.filmH=b.filmH;if(!b.film)p.filmH=a.filmH;
     gl.ground([mix(A.g[0],B.g[0],t),mix(A.g[1],B.g[1],t),mix(A.g[2],B.g[2],t)]);
     /* camera: zoom is mixed on a log scale so close-ups do not rush */
-    var va=A.sk?A.cam[2]:FN.airV(gl),vb=B.sk?B.cam[2]:FN.airV(gl);if(!gl.portrait){if(A.sk)va*=.80;if(B.sk)vb*=.80;}else if(this.scene){va*=1.05;vb*=1.05;}
+    var ia=A.sk||A.pull,ib=B.sk||B.pull;
+    var va=ia?A.cam[2]:FN.airV(gl),vb=ib?B.cam[2]:FN.airV(gl);if(!gl.portrait){if(ia)va*=.80;if(ib)vb*=.80;}else if(this.scene){va*=1.05;vb*=1.05;}
     var V=Math.exp(mix(Math.log(va),Math.log(vb),tc)),px=S.skin.PX,xa=A.cam[0]==='pore'?px:A.cam[0],xb=B.cam[0]==='pore'?px:B.cam[0];
-    var skin=mix(A.sk?1:0,B.sk?1:0,tc),y=mix(A.sk?A.cam[1]:FN.AIR,B.sk?B.cam[1]:FN.AIR,tc),x=mix(xa,xb,tc);
+    var skin=mix(ia?1:0,ib?1:0,tc),y=mix(ia?A.cam[1]:FN.AIR,ib?B.cam[1]:FN.AIR,tc),x=mix(xa,xb,tc);
     var yaw=mix(A.cam[3]||0,B.cam[3]||0,tc),pit=mix(A.cam[4]||0,B.cam[4]||0,tc);
     var lim=function(v,m){return m*Math.tanh(v/m);};
     gl.view(x,y,V,yaw-lim(this.yaw,.55)*skin,pit+lim(this.pit,.35)*skin,0);
@@ -249,9 +259,18 @@
     /* start drawing the block just before its highest part comes into view: rays reach far above the skin, chains and films a little */
     if(y-V*.62<(p.uva+p.uvb>.005?5.6:2.4))S.skin.draw(p,time);else S.skin.hide();
     var hs=mix(A.hs,B.hs,t),hy=mix(A.hy,B.hy,tc);
+    /* the pull: the molecule comes up the line of sight towards the reader, and is made smaller by
+       as much as that nearness enlarges it, so it ends up the size it always was on screen. The
+       lens follows it out, which leaves the tissue it came from soft behind it. */
+    var pu=mix(A.pull?1:0,B.pull?1:0,t),off=null,hk=1;
+    if(A.pull||B.pull){
+      var dd=gl.dist||V*2,oz=pu*dd*PULL,cp2=gl.cam.position,nx=(cp2.x-x)/dd,ny=(cp2.y-y)/dd,nz=cp2.z/dd;
+      off=[x+nx*oz,ny*oz,nz*oz];hk=mix(1,V/FN.airV(gl)*(1-PULL),pu);hy=y; /* it grows where the reader is looking, not at the height a molecule beat would use in the air */
+      gl.lensAdd-=oz*.92;gl.lensSoft*=1+pu*.55;
+    }
     if(hs>.02){
       var L=this.link(k),h=null;if(this.hl>.01&&this.hlKeep){h={k:this.hl,a:idx(L.A.g,this.hlKeep),b:idx(L.B.g,this.hlKeep)};}
-      var fold=A.sk!==B.sk;L.draw(gl,fold&&this.data.beats[k]._h===this.data.beats[j]._h?0:t,hy,Math.pow(hs,1.4),this.yaw+(calm.matches?0:.22*Math.sin(time*.35)),this.pit+.06,time,h);
+      var fold=A.sk!==B.sk;L.draw(gl,fold&&this.data.beats[k]._h===this.data.beats[j]._h?0:t,hy,Math.pow(hs,1.4)*hk,this.yaw+(calm.matches?0:.22*Math.sin(time*.35)),this.pit+.06,time,h,off);
       this.lastLink=L;
     }
     /* callouts */
