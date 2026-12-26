@@ -8,18 +8,55 @@
   var TAN=Math.tan(14*PI/180);                       /* half of the 28° field the camera sees */
   var DMIN=8.5,DMAX=52,SPAN=DMAX-DMIN,DREF=24,SPD=.034,FLY=34;
 
-  /* ---- what each container is made of: local units, y up, about 1.2 tall. 0 is the body colour, 1 the cap ---- */
+  /* ---- what each container is made of ----
+     A piece is turned on the axis: ['t', shape, bottom y, top y, radius, colour, gloss]. Colour 0 is the body,
+     1 the cap, 2 the trim. Angled parts (a pump's spout) are capsules, ['r', from, to, radius, colour, gloss],
+     and a ball is ['b', centre, radius, colour, gloss]. Local units: y up, the whole piece about 1.2 tall.
+     Each turned shape is drawn at about the proportion its normals were turned for, so the light sits right. */
   var KIND={
-    bot:[['r',0,-.22,0,0,.26,0,.26,0,.80],['r',0,.48,0,0,.54,0,.09,1,.70],['r',0,.54,0,0,.63,0,.15,1,.62]],
-    jar:[['r',0,-.09,0,0,.01,0,.34,0,.76],['r',0,.05,0,0,.12,0,.345,1,.66]],
-    tube:[['r',0,-.42,0,0,.34,0,.17,0,.74],['r',0,.50,0,0,.60,0,.11,1,.62]],
-    pump:[['r',0,-.26,0,0,.22,0,.25,0,.80],['r',0,.44,0,0,.50,0,.10,1,.66],['r',0,.50,0,0,.70,0,.045,1,.70],['r',0,.70,0,.17,.70,0,.055,1,.70]],
-    drp:[['r',0,-.20,0,0,.14,0,.20,0,.86],['r',0,.32,0,0,.40,0,.11,1,.60],['b',0,.53,0,.12,1,.58]],
-    cmp:[['r',0,-.04,0,0,.00,0,.38,0,.74],['r',0,.05,0,0,.08,0,.36,1,.70]]
-  },KEYS=['bot','jar','tube','pump','drp','cmp','bot','tube','jar','pump'];
+    /* 스포이트 세럼병: 몸통 절반 굵기의 가는 캡 위에 고무 벌브가 하나 */
+    drop:[['t','shld',-.52,.31,.195,0,.88],['t','cyl',.31,.355,.112,2,.55],['t','cyl',.355,.56,.107,1,.38],
+          ['b',0,.62,0,.078,1,.50]],
+    /* 에어리스 펌프: 뚜껑이 몸통과 같은 지름이라 이음선 한 줄만 보인다 */
+    air:[['t','cyl',-.55,.12,.185,0,.52],['t','cyl',.12,.155,.172,2,.60],['t','cyl',.155,.56,.185,1,.42]],
+    /* 로션 펌프: 축 밖으로 꺾여 나온 스파우트 */
+    pump:[['t','shld',-.55,.22,.16,0,.72],['t','cyl',.22,.27,.096,2,.60],['t','cyl',.27,.44,.055,1,.40],
+          ['t','cyl',.44,.53,.105,1,.40],['r',.082,.502,0,.196,.470,0,.030,1,.40]],
+    /* 원뿔 몸통의 클렌저 펌프: 수직 벽이 없다 */
+    cpump:[['t','cone',-.55,.15,.175,0,.50],['t','cyl',.15,.19,.100,2,.60],['t','cyl',.19,.38,.052,1,.40],
+           ['t','cyl',.38,.47,.100,1,.40],['r',.078,.442,0,.188,.410,0,.029,1,.40]],
+    /* 미스트: 어깨 없는 긴 원통 위에 얇은 칼라와 더 얇은 버튼 */
+    mist:[['t','cyl',-.55,.26,.142,0,.86],['t','cyl',.26,.30,.104,2,.62],['t','cyl',.30,.40,.046,1,.40],
+          ['t','cyl',.40,.465,.098,1,.40],['r',.052,.436,0,.118,.436,0,.019,1,.40]],
+    /* 에센스 플라콘: 어깨와 캡 사이에 맨 유리 목이 드러나는 유일한 병 */
+    flacon:[['t','shld',-.44,.26,.21,0,.90],['t','cyl',.26,.40,.075,0,.90],['t','cyl',.40,.49,.125,1,.36]],
+    /* 크림 단지: 지름보다 낮은 몸통, 허리에 분할선 한 줄 */
+    jar:[['t','tub',-.36,.02,.335,0,.60],['t','cyl',.02,.20,.345,1,.40]],
+    /* 더블월 자: 바닥이 가장 넓고 끝까지 좁아진다 */
+    dwjar:[['t','drum',-.29,.04,.345,0,.55],['t','drum',.04,.22,.315,1,.42]],
+    /* 쿠션 콤팩트: 지름의 3분의 1 두께, 위에서 3분의 1 자리에 머리카락 같은 홈 */
+    cushion:[['t','cyl',-.22,-.09,.40,0,.45],['t','cyl',-.09,-.055,.385,2,.60],['t','cyl',-.055,.07,.40,1,.40]],
+    /* 파우더 콤팩트: 더 넓고 더 얇고, 분할선이 정확히 가운데 */
+    compact:[['t','cyl',-.14,-.045,.47,0,.42],['t','cyl',-.045,.055,.47,1,.38],['t','cyl',.055,.07,.18,2,.70]],
+    /* 스퀴즈 튜브: 눌린 바닥 실, 위로 갈수록 급히 가늘어진다 */
+    tube:[['t','cyl',-.54,-.49,.128,0,.40],['t','cyl',-.49,.10,.125,0,.44],['t','shoulder',.10,.26,.125,0,.44],
+          ['t','cyl',.26,.44,.080,1,.38]],
+    /* 플립캡 튜브: 처음부터 끝까지 지름이 하나인 민짜 기둥 */
+    fliptube:[['t','cyl',-.52,-.47,.158,0,.40],['t','cyl',-.47,.16,.155,0,.44],['t','cyl',.16,.185,.160,2,.50],
+              ['t','cyl',.185,.38,.155,1,.38]],
+    /* 선스틱: 캡만 몸통보다 굵어 계단이 바깥으로 튀어나온다 */
+    stick:[['t','cyl',-.52,.04,.118,0,.44],['t','cyl',.04,.07,.108,2,.55],['t','cyl',.07,.50,.132,1,.38]],
+    /* 앰플: 둥근 어깨에서 가늘어진 목이 맨살로 드러난 뒤 캡이 얹힌다 */
+    amp:[['t','dome',-.40,.14,.17,0,.90],['t','cyl',.10,.24,.066,0,.90],['t','cyl',.24,.33,.080,2,.60]],
+    /* 롤온: 홀더 테두리가 한 번 넓어졌다가 구슬이 솟는다 */
+    rollon:[['t','shld',-.50,.22,.135,0,.88],['t','cyl',.22,.265,.085,2,.62],['b',0,.295,0,.062,2,.90]],
+    /* 작은 밤 단지: 높이가 지름과 비슷하고 천장이 조약돌처럼 둥글다 */
+    pot:[['t','tub',-.24,0,.21,0,.50],['t','crown',0,.19,.21,1,.44]]
+  },KEYS=['drop','jar','tube','air','cushion','pump','flacon','stick','dwjar','mist','fliptube','pot','amp','compact','rollon','cpump'];
   var BODY=['#efe6da','#e3d7c7','#d8c7b4','#cfc7ba','#c9a08a','#9b8e7e','#e8ddd0','#b8a692','#aab0ae','#d5c0ae',
             '#7d736a','#b3604e','#f2ece2','#c6b8a4','#a98e78','#8d8b84'],
-      CAPS=['#4a4c50','#6b6258','#b3604e','#3f4347','#8a7f72','#cdae62','#5a5f63','#a3442b','#ece5d9'];
+      CAPS=['#4a4c50','#6b6258','#b3604e','#3f4347','#8a7f72','#cdae62','#5a5f63','#a3442b','#ece5d9'],
+      TRIM=['#b9b2a6','#8d8578','#cdae62','#a9a39a','#6f6a63','#d8d2c7'];
   /* which molecules ride along. Hydrogen is left out: at this size it only softens the shape */
   var MOLS=['glycerin','niacinamide','salicylic','panthenol','urea','ascorbic','adenosine','allantoin',
             'ha_unit','retinol','azelaic','lactic','arbutin','bisabolol','ectoin','kojic','betaine','bakuchiol'];
@@ -42,7 +79,7 @@
     return mol[key]={at:at,bo:bo,r:.105*sc};
   }
 
-  var ARMS=14,PER=10;
+  var ARMS=16,PER=11;
   function build(){
     var r=rnd(20261225),out=[],i,N=ARMS*PER;
     for(i=0;i<N;i++){
@@ -54,7 +91,7 @@
         ry:r()*PI*2,tz:(r()-.5)*(isMol?2.8:.30),spin:(r()-.5)*(isMol?.5:.26),
         del:.42*q+.20*(arm/ARMS),m:null};
       if(isMol)o.m=MOLS[i%MOLS.length];
-      else{o.kind=KEYS[i%KEYS.length];o.c=[C(BODY[(i*7)%BODY.length]),C(CAPS[(i*5)%CAPS.length])];o.metal=i%19===5;}
+      else{o.kind=KEYS[i%KEYS.length];o.c=[C(BODY[(i*7)%BODY.length]),C(CAPS[(i*5)%CAPS.length]),C(TRIM[(i*3)%TRIM.length])];o.metal=i%5===2;}
       out.push(o);
     }
     items=out;   /* the fan opens arm by arm, from the near rows back toward the vanishing point */
@@ -69,7 +106,29 @@
   }
   function tint(c){K[0]=c[0]+(gx-c[0])*hz;K[1]=c[1]+(gy-c[1])*hz;K[2]=c[2]+(gz-c[2])*hz;return K;}
 
+  /* one container, from the state the caller has already set: where it stands, how big, how turned */
+  function parts(gl,R,c,metal){
+    for(var j=0;j<R.length;j++){
+      var e=R[j],ci,gs;
+      if(e[0]==='t'){ci=e[5];gs=metal&&ci===2?3:e[6];
+        put(0,e[2],0,A);put(0,e[3],0,B);
+        gl.turn[e[1]].rod(A[0],A[1],A[2],B[0],B[1],B[2],e[4]*kk,tint(c[ci]),gs);}
+      else if(e[0]==='r'){ci=e[8];gs=metal&&ci===2?3:e[9];
+        put(e[1],e[2],e[3],A);put(e[4],e[5],e[6],B);
+        gl.rods.rod(A[0],A[1],A[2],B[0],B[1],B[2],e[7]*kk,tint(c[ci]),gs);}
+      else{ci=e[5];gs=metal&&ci===2?3:e[6];
+        put(e[1],e[2],e[3],A);gl.beads.ball(A[0],A[1],A[2],e[4]*kk,tint(c[ci]),gs);}
+    }
+  }
+
   FN.vista={
+    kinds:KIND,
+    /* one container on its own, for looking at the shapes */
+    one:function(gl,kind,x,y,z,k,c,metal,ry){
+      var G=gl.uni.uGround.value;gx=G.x;gy=G.y;gz=G.z;hz=0;
+      px=x;py=y;pz=z;kk=k;cr=Math.cos(ry||0);sr=Math.sin(ry||0);ct=1;st=0;
+      parts(gl,KIND[kind]||KIND.drop,c,metal);
+    },
     /* o: u how present the corridor is, open how far the fan has opened, fly how far it has rushed past, time, yaw */
     draw:function(gl,o){
       if(!items)build();
@@ -104,13 +163,7 @@
             put(u1[0],u1[1],u1[2],A);put(u2[0],u2[1],u2[2],B);
             rods.rod(A[0],A[1],A[2],B[0],B[1],B[2],M.r*kk,tint(FN.ELC.bond),.5);}
         }else{
-          var R=KIND[it.kind];
-          for(j=0;j<R.length;j++){
-            var e=R[j];
-            if(e[0]==='r'){put(e[1],e[2],e[3],A);put(e[4],e[5],e[6],B);
-              rods.rod(A[0],A[1],A[2],B[0],B[1],B[2],e[7]*kk,tint(it.c[e[8]]),it.metal&&j?3:e[9]);}
-            else{put(e[1],e[2],e[3],A);beads.ball(A[0],A[1],A[2],e[4]*kk,tint(it.c[e[5]]),e[6]);}
-          }
+          parts(gl,KIND[it.kind],it.c,it.metal);
         }
       }
     }

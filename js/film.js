@@ -263,7 +263,7 @@
   Film.prototype.vistaDraw=function(gl,P,time){
     if(!this.data.hero||!FN.vista){if(gl.wallFar||gl.lensAdd){gl.wallFar=0;gl.lensAdd=0;gl.lensSoft=1;}return;}
     var u=calm.matches?(P<.5?1:0):1-sm(.05,.50,P);
-    gl.wallFar=u;gl.lensAdd=u*3;gl.lensSoft=1+u*1.4;
+    gl.wallFar=u;gl.lensAdd=u*5.2;gl.lensSoft=1+u*2.6;
     if(u<.004)return;
     var open=calm.matches?1:Math.min(1,(performance.now()-(this.t0v||0))/1500);
     FN.vista.draw(gl,{u:u,open:open,fly:sm(0,.56,P),time:calm.matches?0:time,yaw:this.yaw*.45});

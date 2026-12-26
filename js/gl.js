@@ -82,6 +82,50 @@
     return {p:p,n:n,i:ix};
   }
 
+  /* a turned shape, drawn like a rod: the profile runs from the first point to the second, radius by radius.
+     prof is [radius, how far along the axis 0..1, hard]. Radii are in the instance's radius and the axis in its
+     length, so one profile serves every size. A hard point splits the normal, and that split is what gives a rim
+     its edge; the points around it stay smooth. asp is the length over radius the normals are drawn for, so a
+     piece should be used near the proportion it was turned at. */
+  function lathe(prof,sides,asp){
+    var p=[],n=[],ix=[],bands=prof.length-1,bn=[],i,j,e,k,a;
+    for(i=0;i<bands;i++){
+      var dr=prof[i+1][0]-prof[i][0],dy=(prof[i+1][1]-prof[i][1])*asp,l=Math.hypot(dy,dr)||1;
+      bn.push([dy/l,-dr/l]);
+    }
+    for(i=0;i<bands;i++){
+      for(e=0;e<2;e++){
+        var pt=prof[i+e],nn=[bn[i][0],bn[i][1]],o=null;
+        if(e===0){if(i>0&&!prof[i][2])o=bn[i-1];}else{if(i<bands-1&&!prof[i+1][2])o=bn[i+1];}
+        if(o){nn[0]+=o[0];nn[1]+=o[1];var m=Math.hypot(nn[0],nn[1])||1;nn[0]/=m;nn[1]/=m;}
+        for(j=0;j<=sides;j++){a=j/sides*Math.PI*2;
+          p.push(Math.cos(a)*pt[0],pt[1]-.5,Math.sin(a)*pt[0]);
+          n.push(Math.cos(a)*nn[0],nn[1],Math.sin(a)*nn[0]);}
+      }
+      k=i*2*(sides+1);
+      for(j=0;j<sides;j++)ix.push(k+j,k+j+sides+1,k+j+1,k+j+1,k+j+sides+1,k+j+sides+2);
+    }
+    return {p:p,n:n,i:ix};
+  }
+  /* the five turned pieces every container here is built from. h marks the points that stay sharp. */
+  var h=1;
+  FN.TURN={
+    /* a plain cylinder: flat faces, a chamfer so the rim catches light instead of going white */
+    cyl:[[0,0,h],[.93,0,h],[1,.028,h],[1,.972,h],[.93,1,h],[0,1,h]],
+    /* a bottle: straight wall, a shoulder that rolls over, a neck */
+    shld:[[0,0,h],[.93,0,h],[1,.03,h],[1,.50],[.97,.60],[.80,.70],[.56,.775],[.44,.83,h],[.44,.97,h],[.37,1,h],[0,1,h]],
+    /* a truncated cone: pump bodies, tapered jars, cone caps */
+    cone:[[0,0,h],[.93,0,h],[1,.03,h],[.60,.97,h],[.55,1,h],[0,1,h]],
+    /* a wall that closes in a dome: roll-on heads, ampoule tops, soft caps */
+    dome:[[0,0,h],[.93,0,h],[1,.03,h],[1,.46],[.95,.62],[.82,.76],[.60,.89],[.33,.97],[0,1]],
+    /* a low jar: the bottom edge is turned round, the top rim stays sharp */
+    tub:[[0,0,h],[.74,0,h],[.90,.035],[.98,.085],[1,.16,h],[1,.93,h],[.95,.985,h],[.80,1,h],[0,1,h]],
+    /* a drum that closes in by a tenth over its height: a double-wall jar has no straight wall at all */
+    drum:[[0,0,h],[.86,0,h],[1,.035,h],[.90,.965,h],[.84,1,h],[0,1,h]],
+    /* a cap whose top is turned round, like a pebble */
+    crown:[[0,0,h],[.93,0,h],[1,.05,h],[1,.52],[.96,.70],[.86,.84],[.64,.94],[.34,.99],[0,1]]
+  };
+
   var VB='attribute vec4 iA;attribute vec4 iB;varying vec3 vN;varying vec3 vW;varying vec4 vC;varying vec4 vS;\n',
     VBALL=VB+'void main(){vec3 w=position*iA.w+iA.xyz;vW=w;vN=normal;vC=iB;vS=iA;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
     VROD=VB.replace('attribute vec4 iB;','attribute vec4 iB;attribute vec3 iC;')+[
@@ -199,7 +243,19 @@
     gl.drops=pool(FN.ico(gl.small?4:5),260,'drop');
     gl.beams=pool(capsule(12,2),120,'beam');
     gl.glows=pool(FN.ico(3),120,'glow');
-    var pools=[gl.atoms,gl.beads,gl.rods,gl.drops,gl.beams,gl.glows];
+    /* turned pieces: the containers on the landing are built from these, so their rims stay sharp */
+    var TS=gl.small?16:24,TU=FN.TURN;gl.turn={};
+    gl.turn.cyl=pool(lathe(TU.cyl,TS,3),820,'rod');
+    gl.turn.shld=pool(lathe(TU.shld,TS,4.8),220,'rod');
+    gl.turn.cone=pool(lathe(TU.cone,TS,3.4),200,'rod');
+    /* the same taper turned for a squat piece: a tube's shoulder is wide and short */
+    gl.turn.shoulder=pool(lathe(TU.cone,TS,1.2),200,'rod');
+    gl.turn.dome=pool(lathe(TU.dome,TS,3.2),180,'rod');
+    gl.turn.tub=pool(lathe(TU.tub,TS,1.3),200,'rod');
+    gl.turn.drum=pool(lathe(TU.drum,TS,1.1),200,'rod');
+    gl.turn.crown=pool(lathe(TU.crown,TS,1.0),180,'rod');
+    var pools=[gl.atoms,gl.beads,gl.rods,gl.drops,gl.beams,gl.glows,gl.turn.cyl,gl.turn.shld,
+      gl.turn.cone,gl.turn.shoulder,gl.turn.dome,gl.turn.tub,gl.turn.drum,gl.turn.crown];
 
     /* the wall behind everything: catches the shadow of what floats in front of it */
     var wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute([-60,-60,0,60,-60,0,60,60,0,-60,60,0],3));wg.setIndex([0,1,2,0,2,3]);
