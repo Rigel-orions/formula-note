@@ -11,7 +11,8 @@
     var c=document.createElement('canvas');c.className='gl';c.setAttribute('aria-hidden','true');
     S.gl=FN.createGL(c);if(!S.gl){S.failed=true;document.documentElement.classList.add('no-gl');return false;}
     S.canvas=c;S.skin=FN.createSkin(S.gl);
-    c.addEventListener('webglcontextlost',function(e){e.preventDefault();S.lost=true;document.documentElement.classList.add('no-gl');});
+    c.addEventListener('webglcontextlost',function(e){e.preventDefault();S.lost=true;document.documentElement.classList.add('no-gl'); /* the browser drops the context when it is short of memory; ask for it back once */
+      if(!S.asked){S.asked=1;setTimeout(function(){try{S.gl.r.forceContextRestore();}catch(x){}},1200);}});
     c.addEventListener('webglcontextrestored',function(){S.lost=false;document.documentElement.classList.remove('no-gl');});
     return true;
   }
@@ -181,8 +182,14 @@
     /* callouts for this beat */
     if(this.pinSets){if(this.pins)this.pins.forEach(function(o){o.e.style.opacity=0;});this.pins=this.pinSets[k];}
   };
-  Film.prototype.text=function(P){
+  Film.prototype.text=function(P,settled){
     var B=this.data.beats,k=Math.min(Math.floor(P),this.N-1),j=Math.min(k+1,this.N-1),f=P-k,t=(f-.28)/.44;t=t<0?0:t>1?1:t;if(calm.matches)t=t<.5?0:1;
+    /* letters come apart on the way between two beats, and that is a step, never a resting state:
+       once the scroll stops they finish assembling on the beat whose card is showing. */
+    if(this.tx===undefined)this.tx=t;
+    if(settled){var wt=f>=.5?1:0,td=wt-this.tx;this.tx=Math.abs(td)<.02?wt:this.tx+td*.42;}
+    else this.tx=t;
+    t=this.tx;
     var n=FN.morphText(B[k].name||'',B[j].name||'',t),w=FN.morphWhen(B[k].when,B[j].when,t);
     if(n!==this.name){this.name=n;this.eName.textContent=n;}
     if(this.tape){var tt=t*t*(3-2*t),yv=FN.mix(this.Y[k],this.Y[j],tt);this.tape.style.transform='translate3d('+(-(yv-this.y0)*this.PX).toFixed(1)+'px,0,0)';this.tape.style.opacity=FN.mix(this.YO[k],this.YO[j],t).toFixed(2);}
@@ -280,6 +287,7 @@
   var active=null,raf=0,prev=0,shown=0;
   /* nothing is drawn under an open sheet: the sheet gets the whole frame to itself */
   FN.hold=function(on){S.hold=on;prev=0;if(!on)loop();};
+  var scrolledAt=0;   /* when the page last moved under the reader's finger */
   function loop(){if(!raf&&active&&!S.hold&&!document.hidden)raf=requestAnimationFrame(tick);}
   function tick(now){
     raf=0;var f=active;if(!f||S.hold||document.hidden)return;
@@ -290,7 +298,7 @@
     if(!f.isHeld()&&Math.abs(f.vy)>.0004){f.yaw+=f.vy;f.vy*=.94;f.awake=now;}
     if(!f.isHeld()&&f.yaw){var k=Math.round(f.yaw/(2*PI))*2*PI;if(S.skin&&f.P&&f.P[f.k]&&f.P[f.k].sk)f.yaw+=(k-f.yaw)*Math.min(1,dt*1.2);}
     var ht=f.hlOn?1:0;if(Math.abs(ht-f.hl)>.004){f.hl+=(ht-f.hl)*Math.min(1,dt*9);f.awake=now;}else f.hl=ht;
-    f.caption();f.text(f.cur);
+    f.caption();f.text(f.cur,now-scrolledAt>160&&Math.abs(d)<=.02);
     if(f.H){var ty=f.H-f.hs[f.k],e=ty-f.dy;if(e){f.dy=calm.matches||Math.abs(e)<.3?ty:f.dy+e*(1-Math.exp(-dt*13));f.lift();f.awake=now;}}
     /* full speed while anything is being touched and for three seconds after; then every other frame, to spare the battery */
     var quiet=now-(f.awake||0),idle=quiet>260;
@@ -300,7 +308,7 @@
     }
     prev=now;loop();
   }
-  addEventListener('scroll',function(){loop();},{passive:true});
+  addEventListener('scroll',function(){scrolledAt=performance.now();loop();},{passive:true});
   document.addEventListener('visibilitychange',function(){prev=0;loop();});
   var lw=innerWidth,rs=0;
   addEventListener('resize',function(){

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="포뮬라 노트">
+  <rect width="64" height="64" rx="14" fill="#e3d6cf"/>
+  <g stroke="#6b5a50" stroke-width="3.4" stroke-linecap="round">
+    <path d="M22 41 32 24"/><path d="M32 24 42 41"/><path d="M22 41h20"/>
+  </g>
+  <circle cx="32" cy="23" r="7" fill="#a3442b"/>
+  <circle cx="21" cy="42" r="5.6" fill="#8d8578"/>
+  <circle cx="43" cy="42" r="5.6" fill="#8d8578"/>
+</svg>

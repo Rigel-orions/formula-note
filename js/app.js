@@ -5,7 +5,7 @@
   function $(s,r){return (r||document).querySelector(s);}
   function $$(s,r){return [].slice.call((r||document).querySelectorAll(s));}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  var P={home:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',skin:'M12 21a8 8 0 0 0 8-8V9a8 8 0 0 0-16 0v4a8 8 0 0 0 8 8zM9 11h.01M15 11h.01M9.5 15.5c1.5 1 3.500 1 5 0',mol:'M9.500 8.500l5 7M7 9a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM17 20a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM17 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.500 6.300L15 6',check:'M4 5h16v11H9l-5 4zM9 10.500l2 2 4-4',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h2.500l1.500-3 2 6 1.500-3H17',plus:'M12 6v12M6 12h12',menu:'M4 7h16M4 12h16M4 17h16',x:'M6 6l12 12M18 6L6 18',go:'M5 12h14M13 6l6 6-6 6',find:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',mark:'M6 4h12v16l-6-4-6 4z',out:'M8 5H5v14h14v-3M13 5h6v6M19 5l-9 9',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'};
+  var P={home:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',skin:'M12 21a8 8 0 0 0 8-8V9a8 8 0 0 0-16 0v4a8 8 0 0 0 8 8zM9 11h.01M15 11h.01M9.5 15.5c1.5 1 3.500 1 5 0',mol:'M9.500 8.500l5 7M7 9a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM17 20a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM17 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.500 6.300L15 6',check:'M4 5h16v11H9l-5 4zM9 10.500l2 2 4-4',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h2.500l1.500-3 2 6 1.500-3H17',plus:'M12 6v12M6 12h12',menu:'M4 7h16M4 12h16M4 17h16',x:'M6 6l12 12M18 6L6 18',go:'M5 12h14M13 6l6 6-6 6',back:'M19 12H5M11 6l-6 6 6 6',find:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',mark:'M6 4h12v16l-6-4-6 4z',out:'M8 5H5v14h14v-3M13 5h6v6M19 5l-9 9',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'};
   function ico(n,fill){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"'+(fill?' style="fill:currentColor"':'')+'><path d="'+P[n]+'"/></svg>';}
 
   /* long names may break after the salt or the vitamin, never in the middle of a word */
@@ -33,14 +33,32 @@
 
   /* ---- sheet ---- */
   var back=null;
-  function open(title,html,cls){
-    back=document.activeElement;sheet.className='sheet '+(cls||'');
-    sheet.innerHTML='<div class="sheet-in"><header><h2 id="sheet-title">'+title+'</h2><button type="button" class="ib" data-close aria-label="닫기">'+ico('x')+'</button></header><div class="sheet-b" tabindex="-1">'+html+'</div></div>';
+  var goBack=null;
+  function open(title,html,cls,onBack){
+    back=document.activeElement;goBack=onBack||null;sheet.className='sheet '+(cls||'');
+    sheet.innerHTML='<div class="sheet-in"><header>'+(onBack?'<button type="button" class="ib" data-sback aria-label="뒤로">'+ico('back')+'</button>':'')+'<h2 id="sheet-title">'+title+'</h2><button type="button" class="ib" data-close aria-label="닫기">'+ico('x')+'</button></header><div class="sheet-b" tabindex="-1">'+html+'</div></div>';
     if(FN.markAll)FN.markAll(sheet);
-    FN.hold(true);if(!sheet.open)sheet.showModal();$('.sheet-b',sheet).scrollTop=0;
+    /* an open sheet gets a history entry of its own, so the phone's back gesture closes the sheet
+       instead of leaving the page */
+    FN.hold(true);if(!sheet.open){if(!shPushed){try{history.pushState({fn:cur,sh:1},'');shPushed=true;}catch(e){}}sheet.showModal();}
+    $('.sheet-b',sheet).scrollTop=0;
   }
-  function close(){if(!sheet.open||sheet.classList.contains('bye'))return;var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;sheet.classList.add('bye');setTimeout(function(){sheet.classList.remove('bye');if(sheet.open)sheet.close();},calm?0:160);}
-  sheet.addEventListener('click',function(e){if(e.target===sheet||e.target.closest('[data-close]'))close();else if(e.target.closest('a[href^="#"]'))close();});
+  var shPushed=false,afterSheet=null;
+  function close(fromPop){
+    if(!sheet.open||sheet.classList.contains('bye'))return;
+    var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;sheet.classList.add('bye');
+    setTimeout(function(){sheet.classList.remove('bye');if(sheet.open)sheet.close();
+      if(afterSheet){var f=afterSheet;afterSheet=null;f();}},calm?0:160);
+    if(fromPop)shPushed=false;else if(shPushed){shPushed=false;try{history.back();}catch(e){}}
+  }
+  addEventListener('popstate',function(){if(sheet.open)close(true);});
+  sheet.addEventListener('click',function(e){
+    if(e.target===sheet||e.target.closest('[data-close]'))return close();
+    if(e.target.closest('[data-sback]')){var g=goBack;goBack=null;if(g){g();}else close();return;}
+    var a=e.target.closest('a[href^="#"]');
+    /* follow the link only once the sheet's own history entry is spent, so back goes where the reader expects */
+    if(a){e.preventDefault();var to=a.getAttribute('href');afterSheet=function(){location.hash=to.slice(1);};close();}
+  });
   sheet.addEventListener('cancel',function(e){e.preventDefault();close();});
   sheet.addEventListener('close',function(){FN.hold(false);if(back&&document.contains(back))back.focus({preventScroll:true});});
 
@@ -55,7 +73,7 @@
   function press(box,v){var at=-1;$$('button',box).forEach(function(b,i){var on=b.dataset.v===v;if(on)at=i;b.setAttribute('aria-pressed',on);});box.classList.toggle('none',at<0);if(at>=0)box.style.setProperty('--at',at);}
   function evDots(n){return '<span class="ev" role="img" aria-label="'+FN.EV[n]+'">'+[1,2,3].map(function(i){return '<i class="'+(i<=n?'on':'')+'"></i>';}).join('')+'<b>'+FN.EV[n]+'</b></span>';}
   function page(cls,html){main.innerHTML='<div class="page '+cls+'">'+html+foot()+'</div>';if(FN.enter)FN.enter($('.page'),true);if(FN.markAll)FN.markAll(main);}
-  function story(id){var s=FN.STORIES[id];return '<a class="story" href="#'+id+'" style="--g:'+s.ground+'"><img src="assets/t-'+id+'.webp" alt="" width="480" height="600" loading="lazy" decoding="async"><span><b>'+s.title+'</b><em>'+s.lead+'</em></span></a>';}
+  function story(id){var s=FN.STORIES[id];return '<a class="story" href="#'+id+'" data-g="'+s.ground+'" style="--g:'+FN.gcol(s.ground)+'"><img src="assets/t-'+id+'.webp" alt="" width="480" height="600" loading="lazy" decoding="async"><span><b>'+s.title+'</b><em>'+s.lead+'</em></span></a>';}
   function row(h,t,d){return '<li><a href="#'+h+'"><span><b>'+t+'</b><em>'+d+'</em></span>'+ico('go')+'</a></li>';}
 
   /* ---- films ---- */
@@ -240,7 +258,7 @@
     if(location.hash==='#check'&&sheet.contains(t)&&!t.closest('[data-refs]')){FN.check.sheet(e);return;}
     if((b=t.closest('[data-theme-btn]'))){FN.theme.flip(b);return;}
     if((b=t.closest('[data-bm]'))){toggleBm(b.dataset.bm);return;}
-    if((b=t.closest('[data-refs]'))){FN.openRefs(b.dataset.refs.split(' '),b.dataset.head);return;}
+    if((b=t.closest('[data-refs]'))){var rk=b.dataset.refs.split(' '),rh=b.dataset.head;if(!FN.REFS){more(function(){FN.openRefs(rk,rh);});return;}FN.openRefs(rk,rh);return;}
     if((b=t.closest('[data-pick]'))&&pickType){pickType(b.dataset.pick);return;}
     if(t.closest('[data-menu]')){menu();return;}
     if(t.closest('[data-stories]')){open('연대기','<ul class="names big">'+FN.STORY_ORDER.map(function(i){return '<li><a href="#'+i+'">'+FN.STORIES[i].nav+'<em>'+FN.STORIES[i].lead+'</em></a></li>';}).join('')+'</ul>');return;}
@@ -253,14 +271,33 @@
     var f=FN.activeFilm&&FN.activeFilm();
     if(f&&f.prep){f.prep();f.measure&&f.measure();f.wake&&f.wake();}
     var st=$('.stage');if(st)st.style.background=FN.gcol('#e3d6cf');
+    /* the chronology cards carry their own ground colour: dim it with the rest */
+    [].forEach.call(document.querySelectorAll('[data-g]'),function(e){e.style.setProperty('--g',FN.gcol(e.dataset.g));});
     if(FN.check&&FN.check.theme)FN.check.theme();
   };
   /* what check.js borrows */
   var UI={$:$,$$:$$,esc:esc,ico:ico,main:main,sheet:sheet,open:open,close:close,seg:seg,press:press,foot:foot};
   var pos={},cur=null;
+  /* The first screen needs the renderer and the stories, nothing else. The tables behind the other
+     tabs (ingredients, products, trends, the diagnosis engine) come down after it is up, so a slow
+     line shows the page instead of a blank screen. A tab opened before they land waits here. */
+  var LAZY=['data/refs','data/ingredients','data/factcheck','data/trends','data/products','data/tools',
+            'data/dx','engine','model','advise','check'],rest=0,waiting=[];
+  function more(cb){
+    if(rest===2){if(cb)cb();return;}
+    if(cb)waiting.push(cb);
+    if(rest)return;rest=1;
+    (function next(i){
+      if(i>=LAZY.length){rest=2;var w=waiting.slice();waiting.length=0;w.forEach(function(f){f();});return;}
+      var e=document.createElement('script');e.src='js/'+LAZY[i]+'.js';e.async=false;
+      e.onload=e.onerror=function(){next(i+1);};document.head.appendChild(e);
+    })(0);
+  }
+  FN.more=more;
   function route(){
     var h=decodeURIComponent(location.hash.slice(1))||'home',a=FN.activeFilm();if(h==='main'){main.focus();return;}
-    if(sheet.open)sheet.close();sheet.classList.remove('bye');
+    if(h!=='home'&&rest!==2){main.innerHTML='<div class="boot"><p class="boot-t">'+esc(h==='check'?'제품 진단':h==='dictionary'?'성분 사전':h==='skin'?'내 피부':'포뮬라 노트')+'</p><p class="boot-s">자료를 불러오는 중입니다</p></div>';more(route);return;}
+    if(sheet.open){shPushed=false;sheet.close();}sheet.classList.remove('bye');
     /* a history entry that already carries a key was visited before: back or forward. A new one starts at the top. */
     var key=history.state&&history.state.fn,back=!!key;if(!key){key=h+'|'+Date.now();try{history.replaceState({fn:key},'');}catch(e){}}
     if(a)a.unmount();if(cur)pos[cur]=scrollY;var had=cur;cur=key;
@@ -286,4 +323,6 @@
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   addEventListener('hashchange',route);
   route();
+  /* the rest, once the first screen has had its frame */
+  requestAnimationFrame(function(){setTimeout(more,60);});
 })();

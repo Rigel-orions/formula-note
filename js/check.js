@@ -86,7 +86,7 @@
     if(S)say(headline(S.res.traits,1),skinState(S.res.traits));else say('써 본 제품으로 피부를 읽습니다');
   }
   function tops(n){var b={},u=used();return DB.prod.filter(function(p){return !u[p.key]&&p.ko;}).sort(function(x,y){return (y.pop+(y.kr?.1:0))-(x.pop+(x.kr?.1:0));}).filter(function(p){return b[p.b]?0:b[p.b]=1;}).slice(0,n);}
-  function finder(){
+  function finder(q0){
     U.open('제품 찾기','<label class="search in">'+ico('find')+'<span class="vh">제품이나 브랜드 이름</span><input type="search" placeholder="제품이나 브랜드 이름" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><ul class="rows mine hit" aria-live="polite"></ul><button type="button" class="link" data-own>목록에 없으면 성분표 붙여 넣기</button>','tall');
     var sh=U.sheet,i=$('input',sh),ul=$('.hit',sh),gapL=[];
     function q(){
@@ -99,15 +99,16 @@
       gapL=N;gapNow=N;
       $('.sheet-b',sh).scrollTop=0;
     }
+    if(q0)i.value=q0;
     i.addEventListener('input',q);q();i.focus();
   }
 
   var gapNow=[];
   /* one product: what happened */
   var ed=null;
-  function editor(a,isNew){
+  function editor(a,isNew,back){
     ed={a:JSON.parse(JSON.stringify(a)),isNew:isNew,src:a};if(a._p)Object.defineProperty(ed.a,'_p',{value:a._p,enumerable:false,configurable:true});
-    U.open(esc(prodOf(a).n),'<p class="lead">'+esc(prodOf(a).b)+'</p><div class="how"></div>','ed');paint();
+    U.open(esc(prodOf(a).n),'<p class="lead">'+esc(prodOf(a).b)+'</p><div class="how"></div>','ed',back);paint();
   }
   function paint(){
     var a=ed.a,o=a.out||{},bad=CH.some(function(c){return o[c];}),chosen=bad||a.none||a.ok;
@@ -121,9 +122,9 @@
   }
   function sheetTap(e){
     var t=e.target,b;
-    if((b=t.closest('[data-add]'))){editor({id:b.dataset.add,out:{}},true);return;}
-    if(t.closest('[data-own]')){own();return;}
-    if((b=t.closest('[data-gap]'))){var g=gapNow[+b.dataset.gap];own(g&&(g.b+' '+g.n),g&&g.c);return;}
+    if((b=t.closest('[data-add]'))){var qi=$('input[type=search]',U.sheet),q0=qi?qi.value:'';editor({id:b.dataset.add,out:{}},true,function(){finder(q0);});return;}
+    if(t.closest('[data-own]')){var qo=$('input[type=search]',U.sheet),qv=qo?qo.value:'';own('',null,qo?function(){finder(qv);}:null);return;}
+    if((b=t.closest('[data-gap]'))){var g=gapNow[+b.dataset.gap],qg=$('input[type=search]',U.sheet),qw=qg?qg.value:'';own(g&&(g.b+' '+g.n),g&&g.c,qg?function(){finder(qw);}:null);return;}
     if((b=t.closest('[data-preset]')))return;
     if(!ed)return;var a=ed.a;
     if((b=t.closest('[data-o]'))){var k=b.dataset.o;a.out=a.out||{};if(k==='ok'){a.ok=!a.ok;if(a.ok){a.out={};a.none=false;}}else{a.ok=false;if(k==='N')a.none=!a.none;else a.out[k]=a.out[k]?0:1;}paint();return;}
@@ -133,11 +134,13 @@
     if(t.closest('[data-drop]')){A.splice(A.indexOf(ed.src),1);done();return;}
   }
   function done(){ed=null;keep();U.close();setTimeout(function(){solve();draw();},170);}
-  function own(pre,pc){
-    U.open('성분표 붙여 넣기','<label class="own"><span>제품 이름</span><input type="text" maxlength="40" autocomplete="off" value="'+esc(pre||'')+'"></label><label class="own"><span>종류</span><select>'+DB.cat.map(function(c){return '<option'+(c===(pc||'크림')?' selected':'')+'>'+c+'</option>';}).join('')+'</select></label><label class="own"><span>전성분</span><textarea rows="6" spellcheck="false" placeholder="정제수, 글리세린, 부틸렌글라이콜"></textarea></label><p class="note">공식몰 상품 설명 아래 ‘화장품법에 따라 기재해야 하는 모든 성분’을 그대로 옮기세요</p><div class="go"><button type="button" class="btn" data-ownok>다음</button></div>','tall');ed=null;
+  function own(pre,pc,back){
+    U.open('성분표 붙여 넣기','<label class="own"><span>제품 이름</span><input type="text" maxlength="40" autocomplete="off" value="'+esc(pre||'')+'"></label><label class="own"><span>종류</span><select>'+DB.cat.map(function(c){return '<option'+(c===(pc||'크림')?' selected':'')+'>'+c+'</option>';}).join('')+'</select></label><label class="own"><span>전성분</span><textarea rows="6" spellcheck="false" placeholder="정제수, 글리세린, 부틸렌글라이콜"></textarea></label><p class="note">공식몰 상품 설명 아래 ‘화장품법에 따라 기재해야 하는 모든 성분’을 그대로 옮기세요</p><p class="v no" data-ownmsg hidden></p><div class="go"><button type="button" class="btn" data-ownok>다음</button></div>','tall',back);ed=null;
     $('[data-ownok]',U.sheet).addEventListener('click',function(){
       var raw=$('textarea',U.sheet).value.replace(/1\s*,\s*2-?\s*(헥산|hex)/gi,'1‚2-$1').replace(/(\d)\s*,\s*(\d)/g,'$1‚$2').split(/[,\n、]+/).map(function(s){return s.replace(/‚/g,',').trim();}).filter(function(s){return s&&s.length<80;}),nm=$('input',U.sheet).value.trim()||'이름 없는 제품';
-      if(raw.length<3){$('textarea',U.sheet).focus();return;}
+      if(raw.length<3){var m=$('[data-ownmsg]',U.sheet);
+        if(m){m.textContent='쉼표로 나뉜 성분이 세 가지 이상 있어야 읽을 수 있습니다. 전성분을 빠짐없이 붙여 넣어 주세요';m.hidden=false;}
+        $('textarea',U.sheet).focus();return;}
       editor({id:'own'+raw.length+flat(nm),own:nm,c:$('select',U.sheet).value,list:raw,out:{}},true);
     });
   }
@@ -200,13 +203,14 @@
     $('.dx-in').innerHTML='<h1>덜 걸리는<br>'+cat+'</h1><div class="chips scroll cats" role="group" aria-label="제품 종류">'+DB.cat.map(function(c){return '<button type="button" class="chip" data-cat="'+c+'" aria-pressed="'+(c===cat)+'">'+c+'</button>';}).join('')+'</div>'+
       '<ul class="alts">'+W.list.map(function(x){var bad=sn.filter(function(u){return FNADV.has(x.p,sus[u],u);});
         return '<li><button type="button" data-see="'+x.p.key+'"><span>'+nameOf(x.p)+'</span><span class="cmp" role="img" aria-label="예상 위험 '+Math.round(x.r.all*100)+'%, 평균 '+Math.round(W.avg*100)+'%"><i style="--p:'+Math.min(1,x.r.all/mx)+'"></i><u style="--p:'+Math.min(1,W.avg/mx)+'"></u></span><em>'+(bad.length?'의심 성분 '+bad.length+'가지는 남아 있음':sn.length?'의심 성분 없음':'걸릴 위험이 낮은 편')+(x.sim>.18?', 잘 맞은 제품과 '+Math.round(x.sim*100)+'% 닮음':'')+'</em></button></li>';}).join('')+'</ul>'+
-      '<p class="key2"><span><i class="bar"></i>예상 위험</span><span><i class="tick"></i>'+cat+' '+W.n+'개 평균</span></p><p class="note">성분표로 고른 후보입니다. 광고나 제휴는 없습니다. 사기 전에 포장의 성분표를 다시 보세요</p>';
+      '<p class="key2"><span><i class="bar"></i>예상 위험</span><span><i class="tick"></i>'+cat+' '+W.n+'개 평균</span></p><p class="note">성분표로 고른 후보입니다. 광고나 제휴는 없습니다. 사기 전에 포장의 성분표를 다시 보세요'+(W.cut?'. 국내 화장품에 쓸 수 없는 원료가 든 제품 '+W.cut+'개는 빼고 골랐습니다':'')+'</p>';
     var c=$('.cats [aria-pressed=true]');if(c)c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.offsetLeft-20;
     say('자극 없이 쉬는 피부',ACT.ok);
   }
   function seeProd(p){
+    var ban=FNADV.krBan&&FNADV.krBan(p);
     var sus={};CH.forEach(function(c){S.res.ch[c].list.forEach(function(x){if(x.p>=.12)sus[x.u]=1;});});
-    U.open(esc(p.n),'<p class="lead">'+esc(p.b)+(p.en!==p.n?' · '+esc(p.en):'')+'</p><ol class="inci dxl">'+p.l.map(function(k,i){var g=DB.ing[k],b=sus['#'+k]||g.f.some(function(f){return sus[f];});return (p.line&&i===p.line?'<li class="line"><span>여기부터 1% 이하로 보입니다</span></li>':'')+'<li class="'+(p.line&&i>=p.line?'low':'')+'"><span>'+esc(g.n)+'</span>'+(b?'<em class="warn">의심</em>':'<em>'+g.job+'</em>')+'</li>';}).join('')+'</ol><p class="note">미국 판매처에 표시된 성분표입니다('+DB.at.replace(/-/g,'.')+' 확인). 한국에서 파는 제품과 다를 수 있습니다</p><ul class="src"><li><a href="https://www.ulta.com/p/'+esc(p.id)+'" target="_blank" rel="noopener"><span class="t">성분표를 확인한 페이지</span><span class="m">ulta.com</span></a></li></ul>');
+    U.open(esc(p.n),'<p class="lead">'+esc(p.b)+(p.en!==p.n?' · '+esc(p.en):'')+'</p>'+(ban?'<p class="v no">아젤라익애씨드는 국내 화장품에 쓸 수 없는 원료입니다. 아래는 해외 판매용 성분표이고, 국내판은 처방이 다릅니다</p>':'')+'<ol class="inci dxl">'+p.l.map(function(k,i){var g=DB.ing[k],b=sus['#'+k]||g.f.some(function(f){return sus[f];});return (p.line&&i===p.line?'<li class="line"><span>여기부터 1% 이하로 보입니다</span></li>':'')+'<li class="'+(p.line&&i>=p.line?'low':'')+'"><span>'+esc(g.n)+'</span>'+(b?'<em class="warn">의심</em>':'<em>'+g.job+'</em>')+'</li>';}).join('')+'</ol><p class="note">미국 판매처에 표시된 성분표입니다('+DB.at.replace(/-/g,'.')+' 확인). 한국에서 파는 제품과 다를 수 있습니다</p><ul class="src"><li><a href="https://www.ulta.com/p/'+esc(p.id)+'" target="_blank" rel="noopener"><span class="t">성분표를 확인한 페이지</span><span class="m">ulta.com</span></a></li></ul>');
   }
 
   /* ---- words ---- */

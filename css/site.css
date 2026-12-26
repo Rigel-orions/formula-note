@@ -13,7 +13,7 @@
   --lift:0 1px 2px rgba(33,30,28,.10),0 9px 26px rgba(33,30,28,.15);
 }
 *{box-sizing:border-box;margin:0}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:light dark;background:var(--paper)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:only light;background:var(--paper)}
 body{font-family:"FN Pretendard","FN Pretendard Full",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:700;font-size:16px;line-height:1.6;color:var(--ink);background:var(--paper);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;font-synthesis:none;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-weight:800;line-height:1.24;letter-spacing:-.015em;text-wrap:balance}
 p,li,dd{text-wrap:pretty}
@@ -33,6 +33,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .glass,.dock,.top,.search,.sheet{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:var(--rim),var(--lift)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.glass,.dock,.top,.search,.sheet{background:var(--card)}}
 @media (prefers-reduced-transparency:reduce){.glass,.dock,.top,.search,.sheet{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* both are filled by script: an empty bar should not flash on a slow line */
+.dock:empty,.top:empty{display:none}
 .dock{position:fixed;z-index:30;left:12px;right:12px;bottom:var(--gap);height:60px;padding:4px;border-radius:30px;display:grid;grid-template-columns:repeat(5,1fr);contain:layout style}
 /* the bead under the current item slides between them */
 .dock::before,.seg::before{content:"";position:absolute;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),inset 1px 1px 1px #fff,0 1px 3px rgba(33,30,28,.14);transition:transform .38s var(--ease),opacity .15s var(--ease)}
@@ -54,6 +56,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .calls{position:absolute;inset:0;pointer-events:none}
 .call{position:absolute;left:0;top:0;padding:4px 12px;margin:-14px 0 0 12px;border-radius:13px;font-size:13px;line-height:18px;white-space:nowrap;opacity:0;will-change:transform,opacity}
 .no-gl .call{display:none}
+/* what stands on screen while the scripts are still coming down a slow line */
+.boot{min-height:72svh;display:grid;align-content:center;gap:8px;padding:0 24px}
+.boot-t{font-size:28px;line-height:1.25;font-weight:800;letter-spacing:-.02em}
+.boot-s{font-size:14px;color:var(--ink3)}
+.no-gl canvas.gl{display:none}
 .call::before{content:"";position:absolute;right:100%;top:50%;width:12px;height:1px;background:var(--ink)}
 .call.atom{margin:16px 0 0;translate:-50% 0}
 .call.atom::before{right:auto;left:50%;top:auto;bottom:100%;width:1px;height:16px}
@@ -62,7 +69,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .film-head .when{font-size:17px;line-height:24px;min-height:24px}
 .film-head .fh{font-size:clamp(28px,8.4vw,36px);line-height:1.2;letter-spacing:-.025em;min-height:1.2em;white-space:nowrap}
 /* year ruler: a tape that slides under a fixed needle */
-.ruler{position:relative;height:36px;margin:8px -20px 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 4px,#000 40px,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent 4px,#000 40px,#000 70%,transparent)}
+.ruler{position:relative;height:36px;margin:8px -20px 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 68px,#000 calc(100% - 60px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 68px,#000 calc(100% - 60px),transparent 100%)}
 .ruler::after{content:"";position:absolute;z-index:2;left:115px;top:0;width:2px;height:20px;background:var(--accent)}
 .tape{position:absolute;left:116px;top:0;height:36px;will-change:transform}
 .tape i{position:absolute;top:0;width:1px;height:6px;background:var(--ink);opacity:.35}
@@ -136,7 +143,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .gauge .end b{color:var(--ink)}
 .gauge em{grid-column:1/-1;font-style:normal;font-size:13px;line-height:16px;color:var(--ink3)}
 .gauge.s{width:56px;gap:2px;margin:0;grid-template-columns:repeat(4,1fr)}
-.no-gl .film-stage::before{content:"이 기기에서는 3D를 그리지 못해 글로 보여 드립니다";position:absolute;left:20px;right:20px;top:40%;font-size:15px;color:var(--ink2)}
+.no-gl .film-stage::before{content:"3D 화면을 불러오지 못해 글로 보여 드립니다";position:absolute;left:20px;right:20px;top:40%;font-size:15px;color:var(--ink2)}
 .after{padding:48px 20px calc(var(--foot) + 48px);max-width:1120px;margin:0 auto}
 .after h2{font-size:24px;margin-bottom:16px}
 

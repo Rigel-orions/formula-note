@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>없는 주소 · 포뮬라 노트</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<style>
+html{background:#f3f1ee;color:#2b2724;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;display:grid;align-content:center;gap:12px;padding:0 24px;
+  font:400 15px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+h1{margin:0;font-size:28px;line-height:1.25;letter-spacing:-.02em;font-weight:800}
+p{margin:0;color:#6b6259}
+a{display:inline-block;margin-top:12px;color:#a3442b;font-weight:700;text-decoration:none;
+  border-bottom:2px solid currentColor;padding-bottom:2px}
+@media (prefers-color-scheme:dark){html{background:#17161a;color:#eceae6}p{color:#b4ada5}a{color:#e08163}}
+</style>
+</head>
+<body>
+<h1>없는 주소입니다</h1>
+<p>주소가 바뀌었거나, 잘못 입력된 것 같습니다.</p>
+<p id="go"><noscript><a href="/">첫 화면으로</a></noscript></p>
+<script>
+/* a project site lives under its own first path segment; keep the reader inside it */
+var m=location.pathname.match(/^\/[^/]+\//),h=m?m[0]:'/';
+document.getElementById('go').innerHTML='<a href="'+h+'">첫 화면으로</a>';
+</script>
+</body>
+</html>

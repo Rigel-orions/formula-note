@@ -26,6 +26,10 @@ h2+.lead{margin:-8px 0 16px}
 .story:active{transform:scale(.98)}
 .story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .story span{position:absolute;left:0;right:0;top:0;padding:16px 16px 48px;display:grid;background:linear-gradient(var(--g) 40%,transparent)}
+/* the thumbnails are lit for the light screen: on the dark one they are turned down,
+   and the plate the title sits on reaches further, so white letters keep their ground */
+[data-theme=dark] .story img{filter:brightness(.44) saturate(.84)}
+[data-theme=dark] .story span{background:linear-gradient(var(--g) 54%,transparent)}
 .story b{font-size:18px;line-height:1.3;font-weight:800;letter-spacing:-.015em}
 .story em{font-style:normal;font-size:14px;line-height:1.5;color:var(--ink2)}
 .stories.one{grid-template-columns:minmax(0,280px)}
@@ -72,6 +76,8 @@ h2+.lead{margin:-8px 0 16px}
 
 /* finder: the skin stays, the answers scroll */
 .finder .stage{position:sticky;top:0;z-index:5;height:44svh;overflow:hidden}
+/* with no 3D the stage would be an empty block: say what is missing */
+.no-gl .finder .stage::after{content:"3D 화면을 불러오지 못해 글로 보여 드립니다";position:absolute;left:24px;right:24px;top:38%;text-align:center;font-size:14px;line-height:1.5;color:var(--ink2)}
 .finder .gl{height:100%}
 .finder .see{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:8px 16px;border-radius:20px;font-size:15px;line-height:22px;z-index:2}
 .no-gl .finder .see{background:var(--card)}

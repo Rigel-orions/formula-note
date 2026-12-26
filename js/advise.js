@@ -46,13 +46,21 @@
   }
 
   /* products of one kind with the lowest expected trouble that still do the same job */
+  /* Korea's list of ingredients that may not go into a cosmetic holds azelaic acid
+     (1,7-heptanedicarboxylic acid), so a product carrying it is not something a reader here can buy
+     as skincare, even though the overseas ingredient list these came from shows it. */
+  var BANNED=['아젤라익애씨드'],bkeys=null;
+  function krBan(p){
+    if(!bkeys){bkeys={};for(var k in DB.ing)if(BANNED.indexOf(DB.ing[k].n)>=0)bkeys[k]=1;}
+    return p.l.some(function(k){return bkeys[k];});
+  }
   function swap(S,cat,used,aim,n){
-    var good=S.H.filter(function(h){return !CH.some(function(c){return h.out[c];})&&!h.none;}).map(function(h){return h.p;}),L=DB.prod.filter(function(p){return p.c===cat&&!used[p.key];}),sum=0;
+    var good=S.H.filter(function(h){return !CH.some(function(c){return h.out[c];})&&!h.none;}).map(function(h){return h.p;}),all=DB.prod.filter(function(p){return p.c===cat&&!used[p.key];}),L=all.filter(function(p){return !krBan(p);}),cut=all.length-L.length,sum=0;
     var R=L.map(function(p){var r=badness(S,p);sum+=r.all;var a=aim&&aim.length?aim.filter(function(x){return p.aim.indexOf(x)>=0;}).length/aim.length:.5,s=0;good.forEach(function(g){s=Math.max(s,sim(g,p));});return {p:p,r:r,aim:a,sim:s};});
     var avg=R.length?sum/R.length:0;R.forEach(function(x){x.score=-x.r.all*(1/Math.max(avg,.05))+.55*x.aim+.7*x.sim+.30*x.p.pop+(x.p.kr?.12:0);});
     var br={};R=R.sort(function(a,b){return b.score-a.score;}).filter(function(x){br[x.p.b]=(br[x.p.b]||0)+1;return br[x.p.b]===1;});
-    return {avg:avg,n:L.length,list:R.slice(0,n||4)};
+    return {avg:avg,n:L.length,cut:cut,list:R.slice(0,n||4)};
   }
-  root.FNADV={load:load,solve:solve,suspects:suspects,calm:calm,next:next,swap:swap,badness:badness,sim:sim,has:has,line:line};
+  root.FNADV={load:load,solve:solve,suspects:suspects,calm:calm,next:next,swap:swap,badness:badness,sim:sim,has:has,line:line,krBan:krBan};
   if(typeof module!=='undefined'&&module.exports)module.exports=root.FNADV;
 })(typeof window!=='undefined'?window:globalThis);
